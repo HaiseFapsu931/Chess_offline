@@ -5,14 +5,38 @@
 
 ## Chạy
 
-Yêu cầu: **Python 3.9+** (có tkinter).
+Yêu cầu: **Python 3.9+**. Không cần cài thêm thư viện nào.
 
 ```bash
-python main.py          # Windows: có thể dùng  py main.py  hoặc bấm đúp run.bat
-./run.sh                # Linux / macOS
+python main.py            # tự chọn giao diện (xem bên dưới)
+python main.py --web      # ép dùng giao diện web
+python main.py --tk       # ép dùng giao diện tkinter
 ```
 
-Nếu báo thiếu tkinter:
+App có **2 giao diện**, dùng chung 100% logic cờ vua + engine:
+
+| Giao diện | Khi nào dùng | Cách hoạt động |
+|---|---|---|
+| **tkinter** (cửa sổ riêng) | Windows / macOS / Linux có tkinter | Mặc định nếu máy có tkinter |
+| **Web cục bộ** | **Haiku OS** hoặc máy không có tkinter | Python chạy một server nhỏ ở `127.0.0.1` rồi mở trình duyệt (WebPositive). **Không cần internet**, chỉ dùng thư viện chuẩn `http.server`. |
+
+`python main.py` tự phát hiện: không có tkinter thì tự chuyển sang giao diện web.
+
+### Chạy trên Haiku OS
+
+1. Cài Python bằng HaikuDepot (hoặc `pkgman install python3`).
+2. Mở Terminal, vào thư mục đã giải nén rồi chạy:
+   ```sh
+   python3 main.py --web        # hoặc: sh run_web.sh
+   ```
+3. Trình duyệt WebPositive sẽ tự mở. Nếu không tự mở, hãy mở WebPositive và vào địa chỉ in ra trong Terminal
+   (thường là `http://127.0.0.1:8765/`).
+4. Tắt ứng dụng: bấm nút **Thoát** trong trang, hoặc `Ctrl+C` trong Terminal.
+
+Nếu cổng 8765 đang bận, app tự chọn cổng khác (xem địa chỉ in ra). Có thể chỉ định cổng: `--port 9000`.
+Thêm `--no-browser` nếu không muốn app tự mở trình duyệt.
+
+### Nếu muốn dùng tkinter mà báo thiếu
 - Ubuntu/Debian: `sudo apt install python3-tk`
 - Fedora: `sudo dnf install python3-tkinter`
 - macOS (Homebrew): `brew install python-tk`
@@ -39,7 +63,8 @@ Phím tắt: `Ctrl+N` ván mới · `Ctrl+Z` đi lại · `H` gợi ý · `F` l�
 ```
 chess_offline/
 ├── main.py                  # điểm khởi chạy
-├── run.bat / run.sh         # script chạy nhanh
+├── run.bat / run.sh         # chạy nhanh (tự chọn giao diện)
+├── run_web.bat / run_web.sh # chạy nhanh bằng giao diện web (Haiku)
 ├── requirements.txt         # (trống - không cần thư viện ngoài)
 ├── chessapp/
 │   ├── board.py             # bàn cờ, sinh nước đi, luật cờ, make/unmake, FEN, SAN, Zobrist
@@ -50,10 +75,14 @@ chess_offline/
 │   ├── clock.py             # đồng hồ cờ vua
 │   ├── game.py              # logic một ván cờ (độc lập giao diện)
 │   ├── pgn.py               # xuất PGN
-│   └── ui/
-│       ├── app.py           # cửa sổ chính, luồng bot, đồng hồ
-│       ├── board_view.py    # widget bàn cờ (Canvas)
-│       └── dialogs.py       # hộp thoại ván mới, phong cấp
+│   ├── ui/                  # giao diện tkinter
+│   │   ├── app.py           # cửa sổ chính, luồng bot, đồng hồ
+│   │   ├── board_view.py    # widget bàn cờ (Canvas)
+│   │   └── dialogs.py       # hộp thoại ván mới, phong cấp
+│   └── web/                 # giao diện web cục bộ (cho Haiku / máy không có tkinter)
+│       ├── session.py       # phiên chơi phía server (ván cờ, luồng bot) -> JSON
+│       ├── server.py        # http.server chỉ lắng nghe 127.0.0.1 + mở trình duyệt
+│       └── static/index.html# giao diện HTML/CSS/JS (quân cờ vẽ bằng SVG, không cần font)
 └── tests/                   # unittest: perft, luật cờ, engine
 ```
 

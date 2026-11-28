@@ -1,6 +1,7 @@
 """Widget bàn cờ vẽ bằng tkinter Canvas: kéo-thả hoặc click-click, đánh dấu nước đi hợp lệ."""
 from __future__ import annotations
 
+import sys
 import tkinter as tk
 import tkinter.font as tkfont
 from typing import Callable
@@ -10,12 +11,24 @@ from ..constants import UI_BG, Theme
 
 # Ký tự quân cờ (dùng kiểu "đặc" cho cả hai màu, rồi tô màu + viền)
 GLYPHS = {
-    PAWN: "\u265F",
+    # Chỉ macOS cần \uFE0E (ép hiển thị dạng chữ thay vì emoji); thêm vào Windows/Linux sẽ làm quân tốt bị lệch
+    PAWN: "\u265F\uFE0E" if sys.platform == "darwin" else "\u265F",
     KNIGHT: "\u265E",
     BISHOP: "\u265D",
     ROOK: "\u265C",
     QUEEN: "\u265B",
     KING: "\u265A",
+}
+
+# Tinh chỉnh vị trí từng loại quân nếu font của bạn vẽ lệch: (dx, dy) tính theo tỉ lệ kích thước ô.
+# Ví dụ tốt bị thấp quá thì đặt PAWN: (0, -0.03). Số dương = dịch sang phải / xuống dưới.
+PIECE_OFFSET = {
+    PAWN: (0.0, 0.0),
+    KNIGHT: (0.0, 0.0),
+    BISHOP: (0.0, 0.0),
+    ROOK: (0.0, 0.0),
+    QUEEN: (0.0, 0.0),
+    KING: (0.0, 0.0),
 }
 
 _FONT_CANDIDATES = [
@@ -202,6 +215,9 @@ class BoardView(tk.Canvas):
     def _draw_piece(self, cx: float, cy: float, piece: int, tag: str) -> None:
         white = piece > 0
         glyph = GLYPHS[abs(piece)]
+        odx, ody = PIECE_OFFSET[abs(piece)]
+        cx += odx * self.sq_size
+        cy += ody * self.sq_size
         size = int(self.sq_size * 0.70)
         font = (self.font_name, -size)
         fill = "#FFFFFF" if white else "#1B1B1B"

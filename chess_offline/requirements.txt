@@ -1,1 +1,0 @@
-# Không cần cài thêm thư viện nào: chỉ dùng thư viện chuẩn của Python (tkinter đi kèm Python).
